@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klass Motors LLC - Autos Usados, Mecánica Ligera e Instalación de Parabrisas en Salt Lake City</title>
+
+    <!-- Firebase SDKs (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC-kEZBDp5b9ipoaChQ_25qtUeh9X7bHeQ",
+            authDomain: "klass-motors.firebaseapp.com",
+            projectId: "klass-motors",
+            storageBucket: "klass-motors.firebasestorage.app",
+            messagingSenderId: "783371253005",
+            appId: "1:783371253005:web:e121e884ae49cb032dec44"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, #1a2a4a 0%, #2d3e5f 100%);
+            color: white; padding: 15px 0;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .header-content {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 20px;
+        }
+        .logo-container { display: flex; align-items: center; gap: 15px; }
+        .logo-img { height: 60px; width: auto; object-fit: contain; }
+        .logo-text { font-size: 22px; font-weight: bold; color: white; }
+        .logo-text .motors { color: #d32f2f; }
+        nav ul { display: flex; list-style: none; gap: 30px; flex-wrap: wrap; }
+        nav a { color: white; text-decoration: none; transition: color 0.3s; font-weight: 500; }
+        nav a:hover { color: #2196F3; }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(rgba(26,42,74,0.75), rgba(45,62,95,0.75)),
+                        url('https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=1400&h=700&fit=crop');
+            background-size: cover; background-position: center;
+            color: white; padding: 120px 20px; text-align: center;
+        }
+        .hero h1 { font-size: 52px; margin-bottom: 20px; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+        .hero p { font-size: 20px; margin-bottom: 35px; opacity: 0.95; }
+        .hero-btns { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-block; background-color: #d32f2f; color: white;
+            padding: 13px 32px; text-decoration: none; border-radius: 6px;
+            transition: background-color 0.3s, transform 0.2s;
+            border: none; cursor: pointer; font-size: 16px; font-weight: 600;
+        }
+        .btn:hover { background-color: #b71c1c; transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent; border: 2px solid white; color: white;
+        }
+        .btn-outline:hover { background: white; color: #1a2a4a; transform: translateY(-2px); }
+        .btn-sm { padding: 9px 18px; font-size: 14px; }
+
+        /* LAYOUT */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .section { padding: 65px 0; }
+        .section-alt { background: #f8f9fa; }
+        .section h2 {
+            text-align: center; font-size: 36px; margin-bottom: 12px; color: #1a2a4a; font-weight: bold;
+        }
+        .section-subtitle { text-align: center; color: #666; margin-bottom: 45px; font-size: 16px; }
+
+        /* STATS */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 25px; margin: 10px 0; }
+        .stat-card {
+            padding: 25px 20px; background: white; border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08); text-align: center;
+            border-bottom: 4px solid #2196F3;
+        }
+        .stat-number { font-size: 40px; font-weight: bold; color: #d32f2f; }
+        .stat-label { color: #1a2a4a; margin-top: 8px; font-weight: 600; }
+
+        /* SERVICES */
+        .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 30px; }
+        .service-card {
+            background: white; border-radius: 10px; padding: 35px 30px; text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 5px solid #2196F3;
+        }
+        .service-card:hover { transform: translateY(-6px); box-shadow: 0 10px 30px rgba(0,0,0,0.13); border-top-color: #d32f2f; }
+        .service-card h3 { color: #1a2a4a; font-size: 22px; margin-bottom: 12px; }
+        .service-card p { color: #666; line-height: 1.8; }
+        .service-icon { font-size: 52px; margin-bottom: 18px; }
+
+        /* INVENTORY */
+        .inventory { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px,1fr)); gap: 25px; }
+        .car-card {
+            background: white; border-radius: 10px; overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.09); transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid #f0f0f0;
+        }
+        .car-card:hover { transform: translateY(-6px); box-shadow: 0 10px 30px rgba(0,0,0,0.14); border-color: #2196F3; }
+        .car-image {
+            width: 100%; height: 200px;
+            background: linear-gradient(135deg, #2196F3 0%, #1a2a4a 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 48px; overflow: hidden;
+        }
+        .car-image img { width: 100%; height: 100%; object-fit: cover; }
+        .car-badge {
+            background: #d32f2f; color: white; font-size: 11px; font-weight: bold;
+            padding: 3px 10px; border-radius: 20px; display: inline-block; margin-bottom: 8px;
+        }
+        .car-info { padding: 18px 20px 20px; }
+        .car-info h4 { color: #1a2a4a; margin-bottom: 5px; font-weight: bold; font-size: 17px; }
+        .car-price { color: #d32f2f; font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+        .car-details { color: #777; font-size: 13px; margin-bottom: 15px; line-height: 1.9; }
+        #loadingInventory { text-align: center; color: #888; font-size: 16px; padding: 60px 20px; grid-column: 1/-1; }
+        .spinner { font-size: 36px; animation: spin 1s linear infinite; display: block; margin: 0 auto 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .no-inventory { text-align: center; color: #888; padding: 60px 20px; grid-column: 1/-1; font-size: 18px; }
+
+        /* CONTACT */
+        .contact-content { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; }
+        .contact-info h3 { color: #1a2a4a; margin-bottom: 25px; font-size: 22px; font-weight: bold; }
+        .contact-item { margin-bottom: 22px; display: flex; gap: 12px; align-items: flex-start; }
+        .contact-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+        .contact-item strong { display: block; color: #1a2a4a; margin-bottom: 4px; font-weight: 600; }
+        .contact-item a { color: #2196F3; text-decoration: none; font-weight: 500; }
+        .contact-item a:hover { color: #d32f2f; text-decoration: underline; }
+
+        .form-card { background: white; border-radius: 12px; padding: 35px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .form-card h3 { color: #1a2a4a; margin-bottom: 25px; font-size: 22px; font-weight: bold; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #1a2a4a; font-weight: 600; font-size: 14px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 7px;
+            font-family: inherit; font-size: 14px; transition: border-color 0.3s, box-shadow 0.3s;
+            background: #fafafa;
+        }
+        .form-group textarea { resize: vertical; min-height: 130px; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none; border-color: #2196F3; box-shadow: 0 0 0 3px rgba(33,150,243,0.12); background: white;
+        }
+        #formMsg { margin-top: 14px; font-weight: 600; font-size: 15px; padding: 10px; border-radius: 6px; display: none; }
+        #formMsg.success { background: #e8f5e9; color: #2e7d32; display: block; }
+        #formMsg.error { background: #ffebee; color: #c62828; display: block; }
+
+        /* NUEVO: caja de carro seleccionado */
+        .selected-car {
+            display: none;
+            border: 2px solid #2196F3;
+            background: #e3f2fd;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        .selected-car strong { color: #1a2a4a; }
+        .selected-car-actions { margin-top: 10px; display:flex; gap:10px; flex-wrap:wrap; }
+        .selected-car .btn { margin: 0; }
+
+        /* MAP */
+        .map-section { background: #1a2a4a; padding: 0; }
+        .map-container { width: 100%; height: 350px; }
+        .map-container iframe { width: 100%; height: 100%; border: 0; filter: grayscale(20%); }
+
+        /* FOOTER */
+        footer { background-color: #111d35; color: white; padding: 50px 20px 20px; }
+        .footer-content {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+            gap: 35px; margin-bottom: 35px; max-width: 1200px;
+            margin-left: auto; margin-right: auto; text-align: left;
+        }
+        .footer-section h4 { color: #2196F3; margin-bottom: 18px; font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .footer-section p { color: #aaa; font-size: 14px; line-height: 1.7; }
+        .footer-section a { color: #bbb; text-decoration: none; display: block; margin-bottom: 10px; font-size: 14px; transition: color 0.3s; }
+        .footer-section a:hover { color: #2196F3; padding-left: 4px; }
+        .footer-bottom { border-top: 1px solid #2a3a5a; padding-top: 22px; color: #777; text-align: center; font-size: 13px; max-width: 1200px; margin: 0 auto; }
+        .footer-bottom a { color: #2196F3; text-decoration: none; }
+
+        /* WHATSAPP */
+        .whatsapp-btn {
+            position: fixed; bottom: 25px; right: 25px;
+            background-color: #25d366; color: white; border-radius: 50%;
+            width: 65px; height: 65px; display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 32px; box-shadow: 0 5px 18px rgba(0,0,0,0.28);
+            z-index: 999; transition: background-color 0.3s, transform 0.2s;
+        }
+        .whatsapp-btn:hover { background-color: #1da851; transform: scale(1.12); }
+        .whatsapp-tooltip {
+            position: fixed; bottom: 35px; right: 100px;
+            background: #333; color: white; padding: 7px 14px; border-radius: 20px;
+            font-size: 13px; font-weight: 500; white-space: nowrap; z-index: 998;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .whatsapp-btn:hover ~ .whatsapp-tooltip { opacity: 1; }
+
+        /* ADMIN MINI BAR */
+        .admin-bar { background: #0d1b33; text-align: right; padding: 5px 20px; font-size: 12px; }
+        .admin-bar a { color: #64b5f6; text-decoration: none; }
+        .admin-bar a:hover { color: white; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 30px; }
+            .hero p { font-size: 16px; }
+            .section h2 { font-size: 28px; }
+            .contact-content { grid-template-columns: 1fr; }
+            .header-content { flex-direction: column; gap: 12px; }
+            .logo-img { height: 50px; }
+            .logo-text { font-size: 18px; }
+            nav ul { flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 14px; }
+            .hero-btns { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Admin bar -->
+<div class="admin-bar">
+    <a href="admin.html">Panel de Administración</a>
+</div>
+
+<!-- Header -->
+<header>
+    <div class="header-content">
+        <div class="logo-container">
+            <img src="https://i.ibb.co/9HT7XyWr/IMG-20260226-WA0052.jpg" alt="Klass Motors Logo" class="logo-img">
+            <div class="logo-text"><span class="klass">KLASS</span> <span class="motors">MOTORS</span> LLC</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#inventario">Inventario</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="inicio">
+    <h1>Bienvenido a Klass Motors LLC</h1>
+    <p>Autos usados de calidad, mecánica ligera e instalación de parabrisas en Salt Lake City</p>
+    <div class="hero-btns">
+        <a href="#inventario" class="btn">Ver Inventario</a>
+        <a href="#contacto" class="btn btn-outline">Contáctanos</a>
+    </div>
+</section>
+
+<!-- Stats -->
+<section class="section">
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="statVehiculos">50+</div>
+                <div class="stat-label">Vehículos en Stock</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">1,000+</div>
+                <div class="stat-label">Clientes Satisfechos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">15+</div>
+                <div class="stat-label">Años de Experiencia</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Servicios -->
+<section class="section section-alt" id="servicios">
+    <div class="container">
+        <h2>Nuestros Servicios</h2>
+        <p class="section-subtitle">Ofrecemos soluciones completas para tus necesidades automotrices</p>
+        <div class="services">
+            <div class="service-card">
+                <div class="service-icon">Vehículos</div>
+                <h3>Venta de Autos Usados</h3>
+                <p>Amplio inventario de vehículos de calidad, inspeccionados y listos para llevar.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">Mecánica</div>
+                <h3>Mecánica Ligera</h3>
+                <p>Cambios de aceite, filtros, frenos, correas y más. Técnicos certificados.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">Parabrisas</div>
+                <h3>Instalación de Parabrisas</h3>
+                <p>Instalación profesional con materiales de primera calidad.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Inventario dinámico -->
+<section class="section" id="inventario">
+    <div class="container">
+        <h2>Nuestro Inventario</h2>
+        <p class="section-subtitle">Vehículos inspeccionados y listos para llevar — actualizado en tiempo real</p>
+        <div class="inventory" id="inventoryGrid">
+            <div id="loadingInventory">
+                <span class="spinner">Cargando</span>
+                Cargando vehículos disponibles...
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contacto -->
+<section class="section section-alt" id="contacto">
+    <div class="container">
+        <h2>Contáctanos</h2>
+        <p class="section-subtitle">Estamos listos para ayudarte. ¡Escríbenos o llámanos!</p>
+        <div class="contact-content">
+            <div class="contact-info">
+                <h3>Información de Contacto</h3>
+                <div class="contact-item">
+                    <span class="contact-icon">Dirección</span>
+                    <div>
+                        <strong>Dirección</strong>
+                        3955 S Redwood Rd Ste 3<br>Salt Lake City, UT 84123
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">Tel</span>
+                    <div>
+                        <strong>Teléfono</strong>
+                        <a href="tel:+18018000701">+1 (801) 800-0701</a>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">WhatsApp</span>
+                    <div>
+                        <strong>WhatsApp</strong>
+                        <a href="https://wa.me/18018000701" target="_blank" rel="noopener">Enviar mensaje por WhatsApp</a>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">Horario</span>
+                    <div>
+                        <strong>Horarios</strong>
+                        Lunes a Domingo: 8:00 AM – 6:00 PM
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">Email</span>
+                    <div>
+                        <strong>Email</strong>
+                        <a href="mailto:info@klassmotors.com">info@klassmotors.com</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h3>Envíanos un Mensaje</h3>
+
+                <!-- NUEVO: Caja de carro seleccionado -->
+                <div class="selected-car" id="selectedCarBox">
+                    <div><strong>Carro seleccionado:</strong> <span id="selectedCarTitle"></span></div>
+                    <div class="selected-car-actions">
+                        <button type="button" class="btn btn-sm btn-outline" id="btnQuitarSeleccion" style="border-color:#1a2a4a;color:#1a2a4a;background:white;">
+                            Quitar selección
+                        </button>
+                    </div>
+                </div>
+
+                <form id="contactForm">
+                    <!-- NUEVO: hidden fields -->
+                    <input type="hidden" id="tipoConsulta" value="servicio">
+                    <input type="hidden" id="autoId" value="">
+                    <input type="hidden" id="autoTitulo" value="">
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre completo *</label>
+                        <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" placeholder="tu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" placeholder="+1 (801) 000-0000">
+                    </div>
+
+                    <!-- NUEVO: Servicio (solo si no hay carro seleccionado) -->
+                    <div class="form-group" id="servicioGroup">
+                        <label for="servicioTipo">Servicio</label>
+                        <select id="servicioTipo" name="servicioTipo">
+                            <option value="Mecánica ligera">Mecánica ligera</option>
+                            <option value="Instalación de parabrisas">Instalación de parabrisas</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mensaje">Me
